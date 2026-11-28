@@ -39,8 +39,10 @@
     .time-bar > div { height: 100%; background: var(--a2); width: 100%; transform-origin: left; }
     .question-text { background: var(--surface); color: var(--text); border-radius: var(--radius); padding: 18px 24px; font-size: clamp(22px, 3.4vw, 42px); font-weight: 900; text-align: center; box-shadow: var(--shadow); margin: 0; flex: none; }
     .qmid { flex: 1; min-height: 0; display: grid; grid-template-columns: 140px 1fr 140px; align-items: center; gap: 16px; }
-    .media { height: 100%; min-height: 0; display: grid; place-items: center; }
-    .media img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--radius); box-shadow: var(--shadow); background: rgba(255,255,255,.08); }
+    .qmid { grid-template-rows: minmax(0, 1fr); }
+    .media { height: 100%; min-height: 0; display: grid; place-items: center; position: relative; }
+    /* The picture always fits the space between the question and the answers, whatever its shape. */
+    .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 18px rgba(0,0,0,.35)); }
     .media .shapes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: min(240px, 100%); }
     .media .shapes span { aspect-ratio: 1; border-radius: 18px; display: grid; place-items: center; color: #fff; box-shadow: var(--shadow); animation: bob 2.4s ease-in-out infinite; }
     .media .shapes span:nth-child(2) { animation-delay: .3s; } .media .shapes span:nth-child(3) { animation-delay: .6s; } .media .shapes span:nth-child(4) { animation-delay: .9s; }
