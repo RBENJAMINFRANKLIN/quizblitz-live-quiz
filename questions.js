@@ -30,7 +30,7 @@ function canon(s) {
 
 function validateQuestion(qq, i) {
   const type = TYPES.includes(qq.type) ? qq.type : 'quiz';
-  const text = str(qq.text, 200);
+  const text = str(qq.text, 300);
   if (!text) fail(i, 'add the question text');
   const time = Math.min(240, Math.max(5, Math.round(num(qq.time) || 20)));
   const image = str(qq.image, 500);
@@ -40,7 +40,7 @@ function validateQuestion(qq, i) {
   const base = { type, text, time, image, points };
 
   if (type === 'quiz' || type === 'poll') {
-    const choices = (Array.isArray(qq.choices) ? qq.choices : []).map((c) => str(c, 80)).filter(Boolean);
+    const choices = (Array.isArray(qq.choices) ? qq.choices : []).map((c) => str(c, 100)).filter(Boolean);
     if (choices.length < 2 || choices.length > 4) fail(i, 'needs 2-4 answers');
     if (type === 'poll') return { ...base, choices, correct: [] };
     const correct = [...new Set([].concat(qq.correct ?? []).map(Number))].filter((n) => Number.isInteger(n) && n >= 0 && n < choices.length);

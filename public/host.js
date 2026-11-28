@@ -121,7 +121,7 @@ function questionCard(q, qi) {
         onclick: () => { quiz.questions.splice(qi, 1); if (!quiz.questions.length) quiz.questions.push(blankQuestion()); saveDraft(); renderEditor(); } }, '✕')));
 
   return el('div', { class: 'card q-card' }, head,
-    input({ value: q.text, maxlength: '200', placeholder: 'Type your question', style: 'text-align:left', 'aria-label': `Question ${n} text` }, (v) => { q.text = v; }),
+    input({ value: q.text, maxlength: '300', placeholder: 'Type your question', style: 'text-align:left', 'aria-label': `Question ${n} text` }, (v) => { q.text = v; }),
     input({ type: 'url', value: q.image || '', maxlength: '500', style: 'text-align:left;font-size:14px;font-weight:600', 'aria-label': `Question ${n} image link`,
       placeholder: q.type === 'droppin' ? 'Image link (required for drop pin), e.g. https://…/map.jpg' : 'Image link (optional), e.g. https://…/photo.jpg' },
     (v) => { q.image = v.trim(); if (q.type === 'droppin') renderPinPreview(q, qi); }),
@@ -134,7 +134,7 @@ function typeEditor(q, qi) {
     case 'quiz': case 'poll':
       return q.choices.map((c, ci) => el('div', { class: 'choice-row' },
         el('div', { class: `swatch tile c${ci}`, html: SHAPES[ci], style: 'min-height:0;padding:0;box-shadow:none' }),
-        input({ type: 'text', value: c, maxlength: '80', placeholder: ci < 2 ? `Answer ${ci + 1}` : `Answer ${ci + 1} (optional)`, 'aria-label': `Question ${n} answer ${ci + 1}` },
+        input({ type: 'text', value: c, maxlength: '100', placeholder: ci < 2 ? `Answer ${ci + 1}` : `Answer ${ci + 1} (optional)`, 'aria-label': `Question ${n} answer ${ci + 1}` },
           (v) => { q.choices[ci] = v; }),
         q.type === 'poll' ? null : el('label', {}, (() => {
           const box = el('input', { type: 'checkbox', 'aria-label': `Answer ${ci + 1} is correct`,
