@@ -478,7 +478,7 @@ async function handleApi(req, res, url) {
     const o = body.options || {};
     const options = {
       shuffleQuestions: !!o.shuffleQuestions, shuffleAnswers: !!o.shuffleAnswers, nameGenerator: !!o.nameGenerator,
-      lockOnStart: o.lockOnStart !== false, showOnDevices: o.showOnDevices !== false, noTimer: !!o.noTimer,
+      lockOnStart: o.lockOnStart !== false, showOnDevices: o.showOnDevices !== false, noTimer: !!o.noTimer, music: o.music !== false,
     };
     const g = {
       pin: newPin(), hostKey: id(), quiz: Q.prepareForGame(quiz, options), options, locked: false, ownerId: user ? user.id : null,

@@ -19,6 +19,7 @@ const OPTIONS = [
   ['nameGenerator', 'Friendly nickname generator', 'Players get a fun random name (they can spin for another) instead of typing one.', false],
   ['lockOnStart', 'Lock the game when it starts', 'Nobody new can join once the first question begins.', true],
   ['showOnDevices', "Show questions and answers on players' devices", 'Turn off to show only the coloured shapes on phones.', true],
+  ['music', 'Background music', 'Lobby and question music on the big screen. Sound effects (ticks, gong, fanfare) stay on; the 🔊 button mutes everything.', true],
   ['noTimer', 'No timer: I reveal each answer', 'Questions stay open until you press "Reveal answer" (or everyone has answered). Faster answers still score more.', false],
 ];
 
@@ -596,7 +597,7 @@ function onMessage(msg) {
   switch (msg.state) {
     case 'LOBBY':
       document.getElementById('lobby-title').textContent = msg.title;
-      if (isNewPhase) S.lobbyMusic();
+      if (isNewPhase && msg.options?.music !== false) S.lobbyMusic();
       show('s-lobby');
       break;
     case 'GET_READY': {
@@ -613,7 +614,7 @@ function onMessage(msg) {
       break;
     }
     case 'QUESTION': {
-      if (isNewPhase) S.questionMusic();
+      if (isNewPhase && msg.options?.music !== false) S.questionMusic();
       document.getElementById('q-num').textContent = `Question ${q.index + 1} of ${q.total}`;
       document.getElementById('q-pin').textContent = msg.pin;
       const tag = document.getElementById('q-points');
