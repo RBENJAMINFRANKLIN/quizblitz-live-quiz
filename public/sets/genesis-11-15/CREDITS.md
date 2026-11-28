@@ -9,10 +9,13 @@
 - `molnar-journey.jpg`: József Molnár, Abraham's Journey from Ur to Canaan (1850)
 - `tissot-promises.jpg`: James Tissot, God's Promises to Abram (c. 1896-1902)
 - `schnorr-22.jpg`: Julius Schnorr von Carolsfeld, Die Bibel in Bildern (1860), woodcut: Abram journeys into Canaan
-- `schnorr-24.jpg`: Julius Schnorr von Carolsfeld, Die Bibel in Bildern (1860), woodcut: God's promise to Abram under the stars
 - `schnorr-25.jpg`: Julius Schnorr von Carolsfeld, Die Bibel in Bildern (1860), woodcut: Abraham at his tent by the oaks of Mamre
 - `bouts-melchizedek.jpg`: Dieric Bouts, The Meeting of Abraham and Melchizedek (1464-67)
 - `schnorr-23.jpg`: Julius Schnorr von Carolsfeld, Die Bibel in Bildern (1860), woodcut: Melchizedek meets Abram after the battle
+- `tissot-counsel-sarai.jpg`: James Tissot, Abram's Counsel to Sarai (c. 1896-1902)
+- `tissot-renews-promises.jpg`: James Tissot, God Renews His Promises to Abraham (c. 1896-1902)
+- `tissot-guarding-sacrifice.jpg`: James Tissot, Abram Guarding His Sacrifice (c. 1896-1902)
+- Question 10 links directly to James Tissot, The Caravan of Abraham (c. 1896-1902), on Wikimedia Commons
 
 ## Bible text
 

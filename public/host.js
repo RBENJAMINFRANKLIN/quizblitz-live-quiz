@@ -416,7 +416,7 @@ function choiceTiles(q, opts = {}) {
 
 function extraPanel(x) {
   return el('div', { class: 'extra-panel' },
-    x.image ? el('img', { src: x.image, alt: x.title || '', referrerpolicy: 'no-referrer' }) : null,
+    x.image ? el('img', { src: x.image, alt: x.title || '', referrerpolicy: 'no-referrer', onerror: (e) => e.target.remove() }) : null,
     el('div', { class: `extra-text${(x.text || '').length > 520 ? ' xlong' : (x.text || '').length > 300 ? ' long' : ''}` },
       x.title ? el('h3', {}, x.title) : null,
       x.text ? el('p', {}, x.text) : null,
