@@ -172,7 +172,7 @@ function hostSnapshot(g) {
   if (g.state === S.QUESTION) {
     return { ...base, question: publicQuestion(g), endsAt: g.endsAt, answeredCount: g.answers.size };
   }
-  if (g.state === S.REVEAL) return { ...base, question: publicQuestion(g), reveal: g.lastReveal };
+  if (g.state === S.REVEAL) return { ...base, question: publicQuestion(g), reveal: g.lastReveal, extra: currentQ(g).reveal || null };
   if (g.state === S.SCOREBOARD) return { ...base, question: publicQuestion(g), leaderboard: leaderboard(g, 5) };
   if (g.state === S.ENDED) return { ...base, leaderboard: leaderboard(g, 10), reportId: g.reportId ?? null };
   return base;
@@ -187,7 +187,10 @@ function playerSnapshot(g, p) {
     const answered = g.answers.has(p.id);
     return { ...base, question: publicQuestion(g), endsAt: g.endsAt, answered };
   }
-  if (g.state === S.REVEAL) return { ...base, result: p.lastResult || null, question: publicQuestion(g) };
+  if (g.state === S.REVEAL) {
+    const extra = currentQ(g).reveal;
+    return { ...base, result: p.lastResult || null, question: publicQuestion(g), extra: extra ? { title: extra.title, text: extra.text } : null };
+  }
   if (g.state === S.SCOREBOARD) return { ...base, rank: rankOf(g, p), total: g.players.size };
   if (g.state === S.ENDED) return { ...base, rank: rankOf(g, p), total: g.players.size };
   return base;
@@ -217,9 +220,10 @@ function startQuestion(g) {
   const q = currentQ(g);
   g.state = S.QUESTION;
   g.questionOpenedAt = Date.now();
-  g.endsAt = g.questionOpenedAt + q.time * 1000;
+  // No-timer mode: the question stays open until the host reveals it (or everyone answers).
+  g.endsAt = g.options.noTimer ? null : g.questionOpenedAt + q.time * 1000;
   broadcastState(g);
-  g.timer = setTimeout(() => endQuestion(g), q.time * 1000 + ANSWER_GRACE_MS);
+  if (!g.options.noTimer) g.timer = setTimeout(() => endQuestion(g), q.time * 1000 + ANSWER_GRACE_MS);
 }
 
 function endQuestion(g) {
@@ -287,7 +291,7 @@ function finishGame(g, completed) {
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json',
-  '.png': 'image/png', '.ico': 'image/x-icon',
+  '.png': 'image/png', '.ico': 'image/x-icon', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif',
 };
 
 function serveStatic(req, res, pathname) {
@@ -297,7 +301,10 @@ function serveStatic(req, res, pathname) {
   if (!file.startsWith(PUBLIC_DIR)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
+    const ext = path.extname(file).toLowerCase();
+    const headers = { 'Content-Type': MIME[ext] || 'application/octet-stream' };
+    if (/^\.(png|jpe?g|webp|gif|svg)$/.test(ext)) headers['Cache-Control'] = 'public, max-age=86400'; // pictures rarely change
+    res.writeHead(200, headers);
     res.end(data);
   });
 }
@@ -471,7 +478,7 @@ async function handleApi(req, res, url) {
     const o = body.options || {};
     const options = {
       shuffleQuestions: !!o.shuffleQuestions, shuffleAnswers: !!o.shuffleAnswers, nameGenerator: !!o.nameGenerator,
-      lockOnStart: o.lockOnStart !== false, showOnDevices: o.showOnDevices !== false,
+      lockOnStart: o.lockOnStart !== false, showOnDevices: o.showOnDevices !== false, noTimer: !!o.noTimer,
     };
     const g = {
       pin: newPin(), hostKey: id(), quiz: Q.prepareForGame(quiz, options), options, locked: false, ownerId: user ? user.id : null,
@@ -616,7 +623,7 @@ async function handleApi(req, res, url) {
     if (g.state !== S.QUESTION || Number(body.questionIndex) !== g.qIndex) {
       return sendJson(res, 409, { error: 'Question is closed', code: 'QUESTION_CLOSED' });
     }
-    if (receivedAt > g.endsAt + ANSWER_GRACE_MS) return sendJson(res, 409, { error: 'Too late', code: 'QUESTION_CLOSED' });
+    if (g.endsAt && receivedAt > g.endsAt + ANSWER_GRACE_MS) return sendJson(res, 409, { error: 'Too late', code: 'QUESTION_CLOSED' });
     if (g.answers.has(p.id)) return sendJson(res, 409, { error: 'Already answered', code: 'ALREADY_ANSWERED' });
     let answer;
     try { answer = Q.parseAnswer(currentQ(g), body); }

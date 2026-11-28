@@ -59,6 +59,23 @@
     .bar .label { display: flex; align-items: center; gap: 4px; }
     .bar .label svg { width: 20px; height: 20px; fill: currentColor; }
 
+    /* Reveal with a verse / picture: small chart on the left, verse panel in the middle. */
+    #s-reveal.has-extra .question-text { font-size: clamp(18px, 2.2vw, 28px); padding: 12px 20px; }
+    #s-reveal.has-extra .qmid { grid-template-columns: minmax(150px, 20%) 1fr 120px; }
+    #s-reveal.has-extra #r-left .bars { gap: 8px; max-height: 200px; }
+    #s-reveal.has-extra #r-left .bar { width: 34px; font-size: 14px; }
+    .extra-panel { display: flex; gap: 18px; align-items: center; height: 100%; max-height: 100%; width: 100%; min-height: 0;
+      background: var(--surface); color: var(--text); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); animation: pop .4s ease-out; }
+    .extra-panel img { height: 100%; max-height: 100%; max-width: 42%; object-fit: cover; border-radius: 10px; flex: none; min-height: 0; }
+    .extra-text { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: auto; height: 100%; justify-content: center; }
+    .extra-text h3 { margin: 0; font-size: clamp(18px, 2vw, 26px); }
+    .extra-text p { margin: 0; white-space: pre-line; font-size: clamp(15px, 1.55vw, 21px); line-height: 1.45; font-weight: 700; }
+    .extra-text small { color: var(--text-muted); font-size: 12px; }
+    .reveal-edit { border: 2px dashed var(--border, #d9d6e6); border-radius: 10px; padding: 8px 12px; }
+    .reveal-edit[open] { display: grid; gap: 8px; }
+    .reveal-edit summary { cursor: pointer; font-weight: 800; font-size: 14px; color: var(--text-muted); }
+    textarea.grow-text { resize: vertical; overflow: hidden; line-height: 1.35; width: 100%; font: inherit; }
+
     .board { list-style: none; padding: 0; margin: 20px auto; max-width: 760px; display: grid; gap: 10px; }
     .board li { background: var(--surface); color: var(--text); border-radius: 10px; padding: 10px 20px; display: flex; align-items: center; gap: 14px; font-weight: 900; font-size: 22px; box-shadow: var(--shadow); animation: slide-in .4s ease-out both; }
     .board li .name { flex: 1; word-break: break-word; }
@@ -192,7 +209,7 @@
   <section id="s-reveal" data-screen class="game-screen hidden">
     <h2 class="question-text" id="r-text"></h2>
     <div class="qmid">
-      <div></div>
+      <div id="r-left"></div>
       <div class="reveal-main" id="r-bars"></div>
       <div class="count-box"><span class="n" id="r-answers">0</span>Answers</div>
     </div>

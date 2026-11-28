@@ -200,7 +200,30 @@ const QUIZ = {
   await ana('/api/auth/logout', {});
   assert.equal((await ana('/api/auth/me')).body.user, null);
 
-  [host, ev1, ev2].forEach((s) => s.close());
+  // ---- no-timer mode + verse/picture shown with the answer
+  const verseQuiz = { title: 'Verses', questions: [{ text: 'Languages before Babel?', choices: ['Two', 'One'], correct: [1], time: 5,
+    reveal: { title: 'Genesis 11:1', text: 'And the whole earth was of one language.\nसारी पृथ्वी पर एक ही भाषा थी।', image: '/sample/solar-system.svg', credit: 'KJV' } }] };
+  const g3 = (await anon('/api/games', { quiz: verseQuiz, options: { noTimer: true } })).body;
+  const h3 = listen(`/api/games/${g3.pin}/host-events?key=${g3.hostKey}`);
+  const pa = (await anon(`/api/games/${g3.pin}/join`, { name: 'Esther' })).body;
+  const pb = (await anon(`/api/games/${g3.pin}/join`, { name: 'Samuel' })).body;
+  const ea = listen(`/api/games/${g3.pin}/events?token=${pa.token}`);
+  await anon(`/api/games/${g3.pin}/host-action`, { key: g3.hostKey, action: 'start' });
+  const open3 = await ea.waitFor(state('QUESTION', 0), 12000);
+  assert.equal(open3.endsAt, null, 'no timer: no end time');
+  assert.equal(JSON.stringify(open3).includes('Genesis'), false, 'verse is not sent before the reveal');
+  await new Promise((r) => setTimeout(r, 6500)); // longer than the 5 s time setting: still open
+  assert.equal((await anon(`/api/games/${g3.pin}/answer`, { token: pa.token, questionIndex: 0, answer: 1 })).status, 200, 'answer accepted after the time setting');
+  await anon(`/api/games/${g3.pin}/host-action`, { key: g3.hostKey, action: 'skip' }); // host presses "Reveal answer"
+  const hr = await h3.waitFor(state('REVEAL', 0));
+  assert.equal(hr.extra.title, 'Genesis 11:1');
+  assert.ok(hr.extra.text.includes('\n'), 'line breaks kept');
+  const pr = await ea.waitFor(state('REVEAL', 0));
+  assert.equal(pr.extra.title, 'Genesis 11:1');
+  assert.equal(pr.result.isCorrect, true);
+  assert.equal(pr.result.points, 500, 'slow but correct answer still scores the 500 minimum');
+
+  [host, ev1, ev2, h3, ea].forEach((s) => s.close());
   console.log('FEATURE TESTS PASSED');
   process.exit(0);
 })().catch((e) => { console.error('TEST FAILED:', e); process.exit(1); });

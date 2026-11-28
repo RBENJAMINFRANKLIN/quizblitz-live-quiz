@@ -197,11 +197,14 @@ function onMessage(msg) {
     case 'QUESTION':
       if (msg.answered) { show('s-sent'); break; }
       renderQuestion(q);
-      stopTimer = countdown(msg.endsAt, 0, (s) => { $('a-time').textContent = `⏱ ${s}`; });
+      if (msg.endsAt) stopTimer = countdown(msg.endsAt, 0, (s) => { $('a-time').textContent = `⏱ ${s}`; });
+      else $('a-time').textContent = '⏱ —'; // no timer: the host reveals the answer
       show('s-answer');
       break;
     case 'REVEAL':
       renderResult(msg.result, q ? q.index : '');
+      $('r-extra').classList.toggle('hidden', !msg.extra);
+      if (msg.extra) $('r-extra').replaceChildren(el('strong', {}, msg.extra.title || ''), el('span', {}, msg.extra.text || ''));
       break;
     case 'SCOREBOARD':
       $('w-rank').textContent = `You're in ${ordinal(msg.rank)} place`;

@@ -19,6 +19,7 @@ const OPTIONS = [
   ['nameGenerator', 'Friendly nickname generator', 'Players get a fun random name (they can spin for another) instead of typing one.', false],
   ['lockOnStart', 'Lock the game when it starts', 'Nobody new can join once the first question begins.', true],
   ['showOnDevices', "Show questions and answers on players' devices", 'Turn off to show only the coloured shapes on phones.', true],
+  ['noTimer', 'No timer: I reveal each answer', 'Questions stay open until you press "Reveal answer" (or everyone has answered). Faster answers still score more.', false],
 ];
 
 const SAMPLE = {
@@ -93,6 +94,16 @@ function input(attrs, onInput) {
   return el('input', { ...attrs, oninput: (e) => { onInput(e.target.value); saveDraft(); } });
 }
 
+/** A text box that grows to fit long (e.g. bilingual) text. */
+function textarea(attrs, value, onInput) {
+  const t = el('textarea', { rows: '1', ...attrs, class: `grow-text ${attrs.class || ''}`.trim() });
+  t.value = value || '';
+  const fit = () => { t.style.height = 'auto'; t.style.height = `${t.scrollHeight + 2}px`; };
+  t.addEventListener('input', () => { fit(); onInput(t.value); saveDraft(); });
+  requestAnimationFrame(fit);
+  return t;
+}
+
 // ---------------- editor rendering ----------------
 
 function renderEditor() {
@@ -110,7 +121,8 @@ function questionCard(q, qi) {
       el('select', { 'aria-label': `Question ${n} type`, onchange: (e) => { quiz.questions[qi] = withDefaults({ ...q, type: e.target.value }); saveDraft(); renderEditor(); } },
         ...TYPES.map(([t, label, icon]) => opt(t, `${icon} ${label}`, q.type))),
       el('select', { 'aria-label': 'Time limit', onchange: (e) => { q.time = Number(e.target.value); saveDraft(); } },
-        ...TIMES.map((s) => opt(s, s < 60 ? `${s} sec` : `${s / 60} min`, q.time))),
+        ...[...new Set([...TIMES, Number(q.time) || 20])].sort((a, b) => a - b)
+          .map((s) => opt(s, s < 60 ? `${s} sec` : s % 60 ? `${Math.floor(s / 60)} min ${s % 60} sec` : `${s / 60} min`, q.time))),
       UNSCORED.has(q.type) ? el('span', { class: 'sub' }, 'No points') : el('select', { 'aria-label': 'Points', onchange: (e) => { q.points = e.target.value; saveDraft(); } },
         opt('standard', 'Standard points', q.points), opt('double', 'Double points', q.points), opt('none', 'No points', q.points)),
       el('button', { class: 'small ghost', type: 'button', title: 'Move up', 'aria-label': 'Move up', disabled: qi === 0 ? '' : null, onclick: () => move(-1) }, '↑'),
@@ -121,11 +133,26 @@ function questionCard(q, qi) {
         onclick: () => { quiz.questions.splice(qi, 1); if (!quiz.questions.length) quiz.questions.push(blankQuestion()); saveDraft(); renderEditor(); } }, '✕')));
 
   return el('div', { class: 'card q-card' }, head,
-    input({ value: q.text, maxlength: '300', placeholder: 'Type your question', style: 'text-align:left', 'aria-label': `Question ${n} text` }, (v) => { q.text = v; }),
+    textarea({ maxlength: '300', placeholder: 'Type your question', style: 'text-align:left', 'aria-label': `Question ${n} text` }, q.text, (v) => { q.text = v.replace(/\s*\n\s*/g, ' '); }),
     input({ type: 'url', value: q.image || '', maxlength: '500', style: 'text-align:left;font-size:14px;font-weight:600', 'aria-label': `Question ${n} image link`,
       placeholder: q.type === 'droppin' ? 'Image link (required for drop pin), e.g. https://…/map.jpg' : 'Image link (optional), e.g. https://…/photo.jpg' },
     (v) => { q.image = v.trim(); if (q.type === 'droppin') renderPinPreview(q, qi); }),
-    ...typeEditor(q, qi));
+    ...typeEditor(q, qi),
+    revealEditor(q, qi));
+}
+
+/** Optional: shown on the big screen with the answer (e.g. the Bible verse and a picture). */
+function revealEditor(q, qi) {
+  const n = qi + 1;
+  const r = () => (q.reveal ||= { title: '', text: '', image: '', credit: '' });
+  const has = q.reveal && (q.reveal.title || q.reveal.text || q.reveal.image);
+  const small = 'text-align:left;font-size:14px;font-weight:600';
+  return el('details', { class: 'reveal-edit', open: has ? '' : null },
+    el('summary', {}, has ? '📖 Shown with the answer' : '📖 Add a verse, note or picture to show with the answer (optional)'),
+    input({ value: q.reveal?.title || '', maxlength: '100', placeholder: 'Title, e.g. Genesis 11:1', style: small, 'aria-label': `Question ${n} answer title` }, (v) => { r().title = v; }),
+    textarea({ maxlength: '1200', placeholder: 'Verse or explanation (line breaks are kept)', style: small, 'aria-label': `Question ${n} answer text` }, q.reveal?.text, (v) => { r().text = v; }),
+    input({ type: 'url', value: q.reveal?.image || '', maxlength: '500', placeholder: 'Picture link (optional)', style: small, 'aria-label': `Question ${n} answer picture` }, (v) => { r().image = v.trim(); }),
+    input({ value: q.reveal?.credit || '', maxlength: '300', placeholder: 'Picture / text credit (optional)', style: small, 'aria-label': `Question ${n} credit` }, (v) => { r().credit = v; }));
 }
 
 function typeEditor(q, qi) {
@@ -224,6 +251,7 @@ function cleanedQuiz() {
     title: quiz.title,
     questions: quiz.questions.map((q) => {
       const base = { type: q.type, text: q.text, time: q.time, image: q.image || '', points: q.points || 'standard' };
+      if (q.reveal && (q.reveal.title || q.reveal.text || q.reveal.image)) base.reveal = { ...q.reveal };
       switch (q.type) {
         case 'quiz': case 'poll': {
           const kept = q.choices.map((c, i) => ({ c: c.trim(), i })).filter((x, idx) => x.c || idx < 2);
@@ -384,6 +412,15 @@ function choiceTiles(q, opts = {}) {
     class: `tile c${i}${opts.correct && opts.correct.length && !opts.correct.includes(i) ? ' dim' : ''}`,
   }, el('span', { html: SHAPES[i] }), el('span', {}, c),
   opts.correct && opts.correct.includes(i) ? el('span', { class: 'check', 'aria-label': 'Correct' }, '✔') : null));
+}
+
+function extraPanel(x) {
+  return el('div', { class: 'extra-panel' },
+    x.image ? el('img', { src: x.image, alt: x.title || '', referrerpolicy: 'no-referrer' }) : null,
+    el('div', { class: 'extra-text' },
+      x.title ? el('h3', {}, x.title) : null,
+      x.text ? el('p', {}, x.text) : null,
+      x.credit ? el('small', {}, x.credit) : null));
 }
 
 function setTimerRing(node, secs, frac) {
@@ -589,12 +626,23 @@ function onMessage(msg) {
       const ring = document.getElementById('q-timer');
       const bar = document.getElementById('q-bar');
       let lastSec = null;
-      stopTimer = countdown(msg.endsAt, q.time * 1000, (s, f) => {
-        setTimerRing(ring, s, f);
-        bar.style.transform = `scaleX(${f})`;
-        ring.classList.toggle('urgent', s <= 5);
-        if (s !== lastSec) { S.questionSecond(s); lastSec = s; }
-      });
+      const skip = document.getElementById('btn-skip');
+      if (msg.endsAt) {
+        skip.textContent = 'Skip ⏭';
+        skip.classList.remove('accent');
+        stopTimer = countdown(msg.endsAt, q.time * 1000, (s, f) => {
+          setTimerRing(ring, s, f);
+          bar.style.transform = `scaleX(${f})`;
+          ring.classList.toggle('urgent', s <= 5);
+          if (s !== lastSec) { S.questionSecond(s); lastSec = s; }
+        });
+      } else { // no timer: the host reveals the answer when ready
+        setTimerRing(ring, '∞', 1);
+        ring.classList.remove('urgent');
+        bar.style.transform = 'scaleX(1)';
+        skip.textContent = 'Reveal answer ▶';
+        skip.classList.add('accent');
+      }
       show('s-question');
       break;
     }
@@ -606,7 +654,11 @@ function onMessage(msg) {
       document.getElementById('r-answers').textContent = r.answeredCount;
       document.getElementById('r-text').textContent = q.text;
       const [main, below] = revealViews(q, r);
-      document.getElementById('r-bars').replaceChildren(main);
+      const extra = msg.extra;
+      document.getElementById('s-reveal').classList.toggle('has-extra', !!extra);
+      // With a verse/picture, the answer chart moves to the side and the verse takes the middle.
+      document.getElementById('r-left').replaceChildren(...(extra ? [main] : []));
+      document.getElementById('r-bars').replaceChildren(extra ? extraPanel(extra) : main);
       document.getElementById('r-choices').replaceChildren(...below);
       show('s-reveal');
       break;
@@ -665,6 +717,31 @@ document.addEventListener('click', () => S.unlock(), { once: true });
 
   // Opened from the library: /host?quiz=ID loads it; &host=1 starts hosting straight away.
   const params = new URLSearchParams(location.search);
+
+  // Ready-made quiz sets shipped with QuizBlitz: /host?set=genesis-11-15 (+ &host=1 to start hosting).
+  const setId = params.get('set');
+  if (setId && /^[\w-]+$/.test(setId)) {
+    try {
+      const res = await fetch(`/sets/${setId}.json`);
+      if (!res.ok) throw new Error('not found');
+      const data = await res.json();
+      quiz = { title: String(data.title || ''), questions: data.questions.map((x) => withDefaults({ type: 'quiz', points: 'standard', time: 20, image: '', ...x })) };
+      if (data.options) {
+        options = { ...options, ...data.options };
+        try { localStorage.setItem(OPTIONS_KEY, JSON.stringify(options)); } catch { /* ignore */ }
+      }
+      saveDraft(false);
+      dirty = false;
+      setStatus(`Loaded "${quiz.title}" (${quiz.questions.length} questions)`);
+    } catch {
+      setStatus('Could not open that quiz set.');
+    }
+    history.replaceState(null, '', `/host?set=${setId}`);
+    renderEditor();
+    show('s-edit');
+    if (params.get('host') === '1') document.getElementById('btn-host').click();
+    return;
+  }
   const libId = Number(params.get('quiz'));
   if (libId) {
     try {

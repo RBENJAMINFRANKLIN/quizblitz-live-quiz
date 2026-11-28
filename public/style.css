@@ -240,3 +240,7 @@ button.mute { padding: 6px 10px; font-size: 20px; line-height: 1; background: rg
 .correct-was { font-weight: 800; background: rgba(0,0,0,.2); padding: 6px 12px; border-radius: 8px; }
 .answers .prompt-box, .answers .resp-list, .answers .order-list { grid-column: 1 / -1; }
 .numline .mark { background: var(--good); color: #fff; border-radius: 999px; padding: 2px 12px; font-size: 20px; bottom: 14px; white-space: nowrap; }
+
+/* Verse / note shown on the phone's result screen */
+.r-extra { max-width: 92vw; max-height: 34vh; overflow: auto; background: rgba(0,0,0,.22); border-radius: 10px; padding: 10px 14px; display: grid; gap: 6px; text-align: left; font-size: 15px; line-height: 1.4; white-space: pre-line; }
+.r-extra strong { font-size: 16px; }

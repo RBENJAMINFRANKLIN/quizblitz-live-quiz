@@ -28,14 +28,32 @@ function canon(s) {
     .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
+// Multi-line text: keeps line breaks, tidies spaces.
+const para = (v, max) => String(v ?? '').replace(/\r\n?/g, '\n').split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
+const IMAGE_OK = (u) => /^https?:\/\/\S+$/i.test(u) || /^\/[\w./-]+\.(png|jpe?g|gif|svg|webp)$/i.test(u);
+
+/** Optional extra shown with the answer: e.g. the Bible verse, a picture and its credit. */
+function validateReveal(r, i) {
+  if (!r || typeof r !== 'object') return null;
+  const out = { title: str(r.title, 100), text: para(r.text, 1200), image: str(r.image, 500), credit: str(r.credit, 300) };
+  if (out.image && !IMAGE_OK(out.image)) fail(i, 'the answer picture must be an http(s) link');
+  return out.title || out.text || out.image ? out : null;
+}
+
 function validateQuestion(qq, i) {
+  const q0 = validateQuestionBody(qq, i);
+  const reveal = validateReveal(qq.reveal, i);
+  return reveal ? { ...q0, reveal } : q0;
+}
+
+function validateQuestionBody(qq, i) {
   const type = TYPES.includes(qq.type) ? qq.type : 'quiz';
   const text = str(qq.text, 300);
   if (!text) fail(i, 'add the question text');
   const time = Math.min(240, Math.max(5, Math.round(num(qq.time) || 20)));
   const image = str(qq.image, 500);
   // Full http(s) links, or images served by QuizBlitz itself (e.g. /sample/solar-system.svg).
-  if (image && !/^https?:\/\/\S+$/i.test(image) && !/^\/[\w./-]+\.(png|jpe?g|gif|svg|webp)$/i.test(image)) fail(i, 'the image must be an http(s) link');
+  if (image && !IMAGE_OK(image)) fail(i, 'the image must be an http(s) link');
   const points = UNSCORED.has(type) ? 'none' : (POINTS[qq.points] !== undefined ? qq.points : 'standard');
   const base = { type, text, time, image, points };
 
