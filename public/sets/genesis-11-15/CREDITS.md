@@ -1,0 +1,18 @@
+# Credits: Genesis 11-15 quiz set
+
+## Paintings (public domain, via Wikimedia Commons; resized)
+
+- `babel-vienna.jpg`: Pieter Bruegel the Elder, The Tower of Babel (1563)
+- `babel-little.jpg`: Pieter Bruegel the Elder, The "Little" Tower of Babel (c. 1563-65)
+- `dore-confusion.jpg`: Gustave Doré, The Confusion of Tongues (1865-68)
+- `tissot-sarai-pharaoh.jpg`: James Tissot, Sarai Is Taken to Pharaoh's Palace (c. 1896-1902)
+- `tissot-promises.jpg`: James Tissot, God's Promises to Abram (c. 1896-1902)
+- `molnar-journey.jpg`: József Molnár, Abraham's Journey from Ur to Canaan (1850)
+- `bouts-melchizedek.jpg`: Dieric Bouts, The Meeting of Abraham and Melchizedek (1464-67)
+
+## Bible text
+
+- English: King James Version (public domain in most countries; Crown copyright in the UK).
+- Hindi: इंडियन रिवाइज्ड वर्जन (IRV) हिंदी - 2019, © 2017, 2018, 2019 Bridge Connectivity Solutions Pvt. Ltd., licensed under Creative Commons Attribution-ShareAlike 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Source: https://ebible.org/details.php?id=hin2017. Change made: cross-reference notes in brackets were removed.
+
+The quiz questions themselves are by the quiz author.

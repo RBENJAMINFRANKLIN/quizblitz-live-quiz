@@ -109,6 +109,26 @@ which the sample drop-pin question uses).
 | Friendly nickname generator | Players get a random name like *BraveOtter* and can spin 3 times; typed names are not allowed |
 | Lock the game when it starts | Nobody new can join after the first question (on by default). The host can also **🔒 Lock / Unlock** the lobby any time |
 | Show questions and answers on players' devices | Turn off for classic mode: phones show only the coloured shapes |
+| No timer: I reveal each answer | Questions stay open until the host presses **Reveal answer** (or everyone has answered). Faster answers still score more; a correct answer never gets less than 500 |
+
+## Show a verse, note or picture with the answer
+
+Each question can have an optional **"Shown with the answer"** section in the editor: a title (e.g. *Genesis 11:1*),
+text (line breaks are kept, e.g. a verse in English and Hindi), a picture link and a credit line. When the answer is
+revealed, the big screen shows it next to the highlighted correct answer, and phones show the title and text under
+their result. It is never sent to phones before the reveal.
+
+In quiz JSON this is a `reveal` object on a question:
+`"reveal": { "title": "Genesis 11:1", "text": "…", "image": "/sets/genesis-11-15/babel-vienna.jpg", "credit": "…" }`.
+
+## Ready-made quiz: Genesis 11-15
+
+Open **`/host?set=genesis-11-15`** (e.g. `https://your-site/host?set=genesis-11-15`) to load a 16-question bilingual
+(English and Hindi) quiz on Genesis 11-15, set to **no timer**, with the verse and a public-domain painting shown with
+each answer. Add your own sets by putting a quiz JSON file in `public/sets/` (an optional `"options"` object sets
+game options). Credits for the Genesis set: [`public/sets/genesis-11-15/CREDITS.md`](public/sets/genesis-11-15/CREDITS.md)
+(KJV; Hindi Indian Revised Version © Bridge Connectivity Solutions, CC BY-SA 4.0; paintings by Bruegel, Doré,
+Tissot, Molnár and Bouts, public domain).
 
 ## Music and sounds
 
